@@ -1,13 +1,16 @@
 # Building a Shoot-Through-Proof H-Bridge PWM Controller on GF180MCU
 
-If you have ever built a brushed DC motor driver from scratch, you probably know how fast a bad H-bridge state can cook a board. Turn on the high-side and low-side MOSFETs on the same half-bridge at the same time—even for a few tens of nanoseconds while one gate is still discharging—and you short your supply rail straight to ground. That's shoot-through, and by the time a microcontroller realizes something went wrong, the magic smoke is already out.
+If you have ever built a brushed DC motor driver from scratch, you probably know how fast a bad H-bridge state can cook a board. Turn on the high-side and low-side MOSFETs on the same half-bridge at the same time even for a few tens of nanoseconds while one gate is still discharging and you short your supply rail straight to ground. That's shoot-through, and by the time a microcontroller realizes something went wrong, the magic smoke is already out.
 
 For Hack Club's shared tapeout on the wafer.space GF180MCU Run 3 MPW, I designed an 8-bit H-Bridge PWM controller with hardware-enforced programmable dead-time** in Verilog. The whole thing fits inside a single 340 × 160 µm tile (~28 flip-flops) and guarantees non-overlapping gate drives directly in silicon.
 
 Process: GlobalFoundries 180nm (GF180MCU) via Tiny Tapeout
 Footprint: 1×1 tile
 
-![2D/3D GDS layout render from GitHub Actions](./images/gds-layout.png)
+![alt text](gds_render.png)
+![alt text](test.png)
+![alt text](t1.png)
+![alt text](t2.png)
 
 ## Why do dead-time in silicon?
 Most motor controllers handle dead-time inside an MCU timer peripheral or with software delays. That works fine until a pin initializes in the wrong state, a timer gets misconfigured, or firmware hangs mid-transition.
@@ -16,7 +19,7 @@ Moving the dead-time logic into dedicated hardware solves a few things at once:
 
 - Hard safety invariant: There is no input combination on `dir`, `brake`, `duty`, or `en_out` that can drive `AH` and `AL` (or `BH` and `BL`) high on the same clock cycle.
 - Predictable timing: Dead-time scales cleanly with the system clock from 1 to 16 cycles (20 ns to 320 ns at 50 MHz).
-- Simple external interface: A microcontroller—or even a bank of DIP switches—just feeds in an 8-bit duty cycle and a few control bits. The chip handles complementary switching, active braking, and fault shutoff on its own.
+- Simple external interface: A microcontroller or even a bank of DIP switches just feeds in an 8-bit duty cycle and a few control bits. The chip handles complementary switching, active braking, and fault shutoff on its own.
 
 ## Pinout
 
@@ -41,7 +44,7 @@ The design uses the standard Tiny Tapeout 24-pin interface: 8 dedicated inputs, 
 
 
 ## How the Verilog is structured
-Everything lives in `src/project.v` and breaks down into three blocks. Keeping it small matters on 180nm—you don't have thousands of gates to burn on a single tile.
+Everything lives in `src/project.v` and breaks down into three blocks. Keeping it small matters on 180nm you don't have thousands of gates to burn on a single tile.
 
 ### 1. Shadow-registered PWM generator
 
@@ -91,10 +94,10 @@ When dir flips to 1 and duty changes to 64 (25%), duty_reg holds off until the n
 ### 3. Active brake and emergency fault
 When brake asserts, any active high-side gate drops immediately. After dead-time finishes, both al and bl turn on (uo_out[3:0] = 4'b1010) to short the motor terminals to ground.
 
-When fault goes high right after, it overrides braking immediately—forcing AH, AL, BH, and BL all to 0 on the next clock edge and pulling fault_out high.
+When fault goes high right after, it overrides braking immediately forcing AH, AL, BH, and BL all to 0 on the next clock edge and pulling fault_out high.
 
 ## Things I ran into (and trade-offs)
-The off-by-one dead-time quirk: When I first wrote the counter, I assumed loading dt_cfg meant dt_cfg cycles of blanking. Stepping through GTKWave cycle by cycle made it obvious that the turn-off clock itself already leaves both switches low, so the real blanking window is dt_cfg + 1. I kept it that way on purpose—even if dt_cfg is left at 0, you still get a guaranteed 1-cycle non-overlapping gap instead of zero dead-time.
+The off-by-one dead-time quirk: When I first wrote the counter, I assumed loading dt_cfg meant dt_cfg cycles of blanking. Stepping through GTKWave cycle by cycle made it obvious that the turn-off clock itself already leaves both switches low, so the real blanking window is dt_cfg + 1. I kept it that way on purpose even if dt_cfg is left at 0, you still get a guaranteed 1-cycle non-overlapping gap instead of zero dead-time.
 
 Dedicating half the output pins to debug: Using 4 of the 8 output pins for pwm_raw, dt_active, cycle_tick, and fault_out felt slightly indulgent at first, but it paid off immediately in GTKWave. When the FPGA and logic analyzer show up, being able to probe dt_active right next to AH and AL will make hardware verification way faster.
 
@@ -102,3 +105,5 @@ Staying inside 180nm area limits: Keeping the PWM counter at 8 bits and skipping
 
 ## What's next
 Once the FPGA board and logic analyzer arrive, I'll flash the bitstream from the repo, probe AH/AL/BH/BL across different dt_cfg settings on real hardware, and submit the verified design for the shared GF180MCU tapeout.
+
+
