@@ -34,3 +34,6 @@ pinout:
   uio[5]: "dt_cfg[2]"
   uio[6]: "dt_cfg[3]"
   uio[7]: "fault"
+
+# Do not change!
+yaml_version: 6
