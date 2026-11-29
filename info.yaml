@@ -1,56 +1,36 @@
-# Tiny Tapeout project information
 project:
-  title:        ""      # Project title
-  author:       ""      # Your name
-  discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  ""      # One line description of what your project does
-  language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     0       # Clock frequency in Hz (or 0 if not applicable)
-
-  # How many tiles your design occupies? A single tile is about 340x160 uM.
-  tiles: "1x1"          # Valid values: 1x1, 1x2, 2x2, 3x2, 4x2, 3x4 or 4x4
-
-  # Your top module name must start with "tt_um_". Make it unique by including your github username:
-  top_module:  "tt_um_example"
-
-  # List your project's source files here.
-  # Source files must be in ./src and you must list each source file separately, one per line.
-  # Don't forget to also update `PROJECT_SOURCES` in test/Makefile.
+  title: "H-Bridge PWM + Dead-Time Controller"
+  author: "Nipun Dhawan"
+  description: "8-bit complementary H-bridge PWM controller with hardware-enforced programmable dead-time"
+  language: "Verilog"
+  clock_hz: 50000000
+  tiles: "1x1"
+  top_module: "tt_um_hbridge_pwm"
   source_files:
     - "project.v"
 
-# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
-# This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
-  # Inputs
-  ui[0]: ""
-  ui[1]: ""
-  ui[2]: ""
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
-
-  # Outputs
-  uo[0]: ""
-  uo[1]: ""
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
-
-  # Bidirectional pins
-  uio[0]: ""
-  uio[1]: ""
-  uio[2]: ""
-  uio[3]: ""
-  uio[4]: ""
-  uio[5]: ""
-  uio[6]: ""
-  uio[7]: ""
-
-# Do not change!
-yaml_version: 6
+  ui[0]: "duty[0]"
+  ui[1]: "duty[1]"
+  ui[2]: "duty[2]"
+  ui[3]: "duty[3]"
+  ui[4]: "duty[4]"
+  ui[5]: "duty[5]"
+  ui[6]: "duty[6]"
+  ui[7]: "duty[7]"
+  uo[0]: "AH (Leg A High-Side)"
+  uo[1]: "AL (Leg A Low-Side)"
+  uo[2]: "BH (Leg B High-Side)"
+  uo[3]: "BL (Leg B Low-Side)"
+  uo[4]: "pwm_raw"
+  uo[5]: "dt_active"
+  uo[6]: "cycle_tick"
+  uo[7]: "fault_out"
+  uio[0]: "dir"
+  uio[1]: "brake"
+  uio[2]: "en_out"
+  uio[3]: "dt_cfg[0]"
+  uio[4]: "dt_cfg[1]"
+  uio[5]: "dt_cfg[2]"
+  uio[6]: "dt_cfg[3]"
+  uio[7]: "fault"
